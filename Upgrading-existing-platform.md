@@ -1,6 +1,9 @@
 ## Upgrading an existing platform to the latest version
 If you installed/deployed the platform before 2015 chances are you are running an outdated version. Please follow these steps if you would like to upgrade the platform to the latest version.
 
+### Backup your database
+Before making any changes, do a full backup of your database and media files (exercises, responses and evaluations).
+
 ### Apply the database and data migrations
 We have made many changes to the database and the way some files are stored in the system. You can start by taking a look at the contents of the `src/resources/sql/migrations` folder. For most installations, migrations begin at 0028_refactor_user.sql. 
 
