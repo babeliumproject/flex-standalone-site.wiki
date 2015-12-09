@@ -4,6 +4,63 @@ If you installed/deployed the platform before 2015 chances are you are running a
 ### Backup your database
 Before making any changes, do a full backup of your database and media files (exercises, responses and evaluations).
 
+### Update the required third-party libraries/applications
+It could be you are running an outdated version of certain key elements that are required for Babelium to work properly. Take a look at this updated requirements list and update your software accordingly.
+
+**Minimum requirements:**
+* Red5 1.0.2 or newer
+* ffmpeg 2.0 / avconv 9.18 or newer
+* Adobe Flash player 11.1 or newer
+* 2Mbps/512Kbps broadband connection or more
+
+
+### Clone the latest revision of the platform
+Make a clone of the `master` branch of the platform. If you already cloned the repository issue a `pull` command. Some of the files that are used for deploying have changed, and you must update them as well.
+
+**Changes in build.properties** 
+
+```sh
+CONFIG_EXPERIMENTAL=false
+MEDIA_TOOL_SUITE=avconv
+MEDIA_TOOL_HOME=
+RED5_URL=rtmp://${WEB_DOMAIN}/${RED5_APPNAME}
+```
+
+The `MEDIA_TOOL_SUITE` parameter is used to specify the media tool suite (ffmpeg or avconv) the platform will use. `MEDIA_TOOL_HOME` lets you input a custom absolute path in which the tool resides. If this parameter is left empty, the script will look the executable file in `$PATH`.
+
+The `RED5_URL` parameter should point to the URL that is used to stream videos. If your streaming server is hosted at `example.com` and you use the `vod` application that comes bundled in Red5, this parameter should read: `rtmp://example.com/vod`. If you want all your videos to be tunnelized to HTTP and work in port 80 use `rtmpt://example.com/vod` instead.
+
+**Changes in Config.php**
+If you plan to manually update the values in your config file, you should make sure you add the following values to it:
+
+```php
+const FFMPEG = 'ffmpeg';
+const LIBAV = 'libav';
+const LEVEL_240P = 240;		
+const LEVEL_360P = 360;		
+const LEVEL_480P = 480;		
+const LEVEL_720P = 720;
+public $mediaToolSuite = self::AVCONV;
+public $mediaToolHome = '';
+public $wwwroot = http://<your_domain>;
+public $streamingserver = 'rtmpt://<your_domain>/<red5_app>'
+```
+
+You can use the `LEVEL_###P` constants to specify the encoding resolution used when reencoding the video files. For example, if you wanted a 360P resolution you would write:
+
+```php
+public $frameHeight = self::LEVEL_360P;
+public $frameWidth16_9 = floor($this->frameHeight*(16/9));
+public $frameWidth4_3 = floor($this->frameHeight*(4/3));
+```
+
+###Compile the updated version of the platform and export the resources
+The platform compilation and build process is the same as before. Just run the ant task in the root folder of the repository to build all the stuff required for the platform.
+
+Don't forget to copy the services to their deployment folder. You will be needing several service files to apply the migrations of the next step.
+
+**Note:** if you used to deploy and copy just the `Main.swf` file, take note that now you also need to copy all the contents of the `modules\` folder.
+
 ### Apply the database and data migrations
 We have made many changes to the database and the way some files are stored in the system. You can start by taking a look at the contents of the `src/resources/sql/migrations` folder. For most installations, migrations begin at 0028_refactor_user.sql. 
 
@@ -27,8 +84,3 @@ $ php migration.php migrate -n 0029_refactor_subtitle.php
 ```
 
 You have to apply all the migrations (beginning with the migration that reflects the current state of your database) in order.
-
-###Compile the updated version of the platform and export the resources
-The platform compilation and build process is the same as before. Just run the ant task in the root folder of the repository to build all the stuff required for the platform. 
-
-**Note:** if you used to deploy and copy just the `Main.swf` file you know need to copy all the contents of the `modules\` folder too.
