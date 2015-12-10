@@ -84,3 +84,44 @@ $ php migration.php migrate -n 0029_refactor_subtitle.php
 ```
 
 You have to apply all the migrations (beginning with the migration that reflects the current state of your database) in order.
+
+###Deploy the latest version of the API and embeddable player
+If you plan to use Babelium from within Moodle you should also upgrade the api and the embeddable player component to their latest versions.
+
+In order to do this, first clone the moodle plugin repository:
+
+```sh
+$ git clone git://github.com/babeliumproject/moodle-assignsubmission_babelium.git babelium-moodle-plugins
+```
+
+And then copy the API files to your babelium home directory:
+
+```sh
+$ cd babelium-moodle-plugins/patches
+$ cp -r api <babelium_home>/
+```
+
+Next, clone the embeddable player's repository:
+
+```sh
+$ git clone git://github.com/babeliumproject/flex-embeddable-player.git babelium-flex-embeddable-player
+cd babelium-flex-embeddable-player/
+```
+
+Edit the build properties to tell `ant` about your FlexSDK path and the locales you want to compile (see the table below to know what each configuration directive does):
+
+```sh
+$ cp build.properties.template build.properties
+$ nano build.properties
+```
+
+<table>
+ <tr><th>Property</th><th>Description</th></tr>
+ <tr><td>FLEX_HOME</td><td>The home directory of your Flex SDK installation.</td></tr>
+ <tr><td>LOCALE_BUNDLES</td><td>The UI language packs to include when building the platform. All available languages are included by default. To choose only a subset of the languages, write a comma-separated list of locale codes. Locale codes have the following format: <strong>es_ES</strong> (es=Spanish, ES=Spain).</td></tr>
+</table>
+
+```sh
+ant
+cp dist/babeliumPlayer.swf <babelium_home>
+```
